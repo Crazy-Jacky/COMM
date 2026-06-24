@@ -1,7 +1,7 @@
 {
 	"compatibility_date": "2026-06-12",
 	"compatibility_flags": ["global_fetch_strictly_public"],
-	"name": "crazy-jacky-live2d",
+	"name": "comm",
 	"main": "@astrojs/cloudflare/entrypoints/server",
 	"assets": {
 		"directory": "./dist",
