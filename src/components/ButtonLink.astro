@@ -1,0 +1,21 @@
+---
+type Props = {
+  href: string;
+  label: string;
+  variant?: "primary" | "secondary";
+};
+
+const { href, label, variant = "primary" } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={[
+    "inline-flex min-h-12 items-center justify-center rounded-full px-6 text-sm font-semibold transition",
+    variant === "primary"
+      ? "bg-accent text-accent-foreground hover:bg-focus"
+      : "border border-border bg-surface text-foreground hover:border-info hover:text-info",
+  ]}
+>
+  {label}
+</a>

@@ -1,0 +1,81 @@
+---
+import { queueStatus } from "../content/site";
+
+const badgeClassByTone = {
+  info: "bg-info/15 text-info",
+  warning: "bg-amber-300/20 text-amber-200",
+  success: "bg-emerald-300/15 text-emerald-200",
+};
+---
+
+<section class="mx-auto max-w-7xl px-4 pb-10 pt-3 sm:px-6 lg:px-8">
+  <details class="rounded-[2rem] border border-border bg-surface p-6 shadow-2xl shadow-canvas/35" data-queue-panel>
+    <summary class="flex cursor-pointer list-none items-center justify-between gap-4">
+      <h2 class="text-2xl font-bold tracking-normal text-foreground">排單情況</h2>
+      <span class="text-lg leading-none text-foreground transition" data-queue-arrow aria-hidden="true">▾</span>
+    </summary>
+
+    <div class="mt-6 grid gap-4 lg:grid-cols-3">
+      {
+        queueStatus.map((group) => (
+          <section class="min-h-[26rem] rounded-2xl border border-border bg-canvas p-4">
+            <div class="flex items-center gap-3">
+              <span class:list={["rounded-full px-3 py-1 text-xs font-bold", badgeClassByTone[group.tone]]}>{group.label}</span>
+              <span class="text-sm text-muted">{group.items.length}</span>
+            </div>
+
+            <div class="mt-4 max-h-80 space-y-3 overflow-y-auto pr-1">
+              {group.items.length === 0 ? (
+                <div class="rounded-xl border border-dashed border-border bg-surface px-5 py-4 text-sm text-muted">
+                  {group.emptyText}
+                </div>
+              ) : (
+                group.items.map((item) => (
+                  <article class="rounded-xl border border-border bg-surface px-5 py-4">
+                    <h3 class="text-sm font-bold text-foreground">{item.name}</h3>
+                    <p class="mt-2 text-sm text-muted">{item.date}</p>
+                  </article>
+                ))
+              )}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </details>
+</section>
+
+<style>
+  details[open] [data-queue-arrow] {
+    transform: rotate(180deg);
+  }
+</style>
+
+<script>
+  document.querySelectorAll("[data-queue-panel]").forEach((panel) => {
+    const readStateFromUrl = () => new URL(window.location.href).searchParams.get("queue") === "open";
+
+    const syncUrl = (isOpen, historyMode = "push") => {
+      const nextUrl = new URL(window.location.href);
+
+      if (isOpen) {
+        nextUrl.searchParams.set("queue", "open");
+      } else {
+        nextUrl.searchParams.delete("queue");
+      }
+
+      window.history[historyMode === "replace" ? "replaceState" : "pushState"](null, "", nextUrl);
+    };
+
+    panel.addEventListener("toggle", () => {
+      syncUrl(panel.open, "push");
+    });
+
+    window.addEventListener("popstate", () => {
+      panel.open = readStateFromUrl();
+    });
+
+    panel.open = readStateFromUrl();
+    syncUrl(panel.open, "replace");
+  });
+</script>

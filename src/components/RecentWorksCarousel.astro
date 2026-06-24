@@ -1,0 +1,395 @@
+---
+type RecentWorkLink = {
+  label: string;
+  href: string;
+  platform?: "twitch" | "youtube";
+};
+
+type RecentWorkItem = {
+  title: string;
+  category: string;
+  year: string;
+  completedAt?: string;
+  artist?: string;
+  modeler?: string;
+  copy: string;
+  previewImage?: string;
+  previewWidth?: number;
+  previewHeight?: number;
+  detailVideoEmbed?: string;
+  detailVideoTitle?: string;
+  tag?: string;
+  features?: string[];
+  salePlans?: string[];
+  links?: RecentWorkLink[];
+};
+
+type Props = {
+  items: RecentWorkItem[];
+};
+
+const { items } = Astro.props;
+const marqueeItems = [...items, ...items];
+const labels = ["近期作品 A", "近期作品 B", "近期作品 C", "近期作品 D", "近期作品 E", "近期作品 F"];
+const marqueeDuration = `${Math.max(items.length * 8, 18) / 1.05}s`;
+---
+
+<section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" data-works-carousel>
+  <div class="mb-7">
+    <p class="text-sm font-semibold text-accent">Recent Works</p>
+    <h2 class="mt-2 text-4xl font-bold tracking-normal text-foreground">近期作品展示</h2>
+  </div>
+
+  <div class="overflow-hidden rounded-[2rem] border border-border bg-surface p-5 shadow-2xl shadow-canvas/35">
+    <div class="overflow-hidden py-2" data-works-viewport>
+      <div
+        class="flex w-max will-change-transform"
+        data-works-track
+        style={`--marquee-gap: 1rem; --marquee-duration: ${marqueeDuration};`}
+      >
+        {
+          marqueeItems.map((item, index) => (
+            <button
+              class="flex w-[82vw] shrink-0 flex-col overflow-hidden rounded-[1.5rem] border border-border bg-canvas text-left shadow-lg shadow-canvas/30 transition hover:-translate-y-1 hover:border-info/60 sm:w-[28rem] lg:w-[23.5rem]"
+              type="button"
+              data-work-card
+              data-title={item.title}
+              data-label={labels[index % items.length] || `近期作品 ${index % items.length + 1}`}
+              data-time={item.completedAt || item.year}
+              data-artist={item.artist || "未提供"}
+              data-modeler={item.modeler || "Crazy__Jacky"}
+              data-video-embed={item.detailVideoEmbed || ""}
+              data-video-title={item.detailVideoTitle || ""}
+              data-tag={item.tag || ""}
+              data-features={JSON.stringify(item.features ?? [])}
+              data-sale-plans={JSON.stringify(item.salePlans ?? [])}
+              data-links={JSON.stringify(item.links ?? [])}
+            >
+              <div class="relative aspect-square w-full overflow-hidden border-b border-border/70 bg-[linear-gradient(135deg,var(--color-elevated),var(--color-surface)_45%,rgba(84,214,197,.12))]">
+                {
+                  item.previewImage ? (
+                    <img
+                      class="block h-full w-full object-cover object-center"
+                      src={item.previewImage}
+                      alt={`${item.title} 預覽圖`}
+                      width={item.previewWidth}
+                      height={item.previewHeight}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span class="grid size-full place-items-center px-6 text-center text-sm font-semibold text-info/90">
+                      {labels[index % items.length] || `近期作品 ${index % items.length + 1}`}
+                    </span>
+                  )
+                }
+              </div>
+
+              <div class="flex flex-1 flex-col p-6">
+                <div class="flex items-start justify-between gap-4">
+                  <h3 class="text-xl font-bold text-foreground">{item.title}</h3>
+                  {
+                    item.tag && (
+                      <span class="shrink-0 rounded-full border border-accent/35 bg-accent/12 px-3 py-1 text-xs font-semibold text-accent">
+                        {item.tag}
+                      </span>
+                    )
+                  }
+                </div>
+
+                <p class="mt-5 text-sm leading-7 text-muted">完成時間：{item.completedAt || item.year}</p>
+                {item.artist && <p class="mt-1 text-sm leading-7 text-muted">繪師：{item.artist}</p>}
+                <p class="mt-1 text-sm leading-7 text-muted">建模師：{item.modeler || "Crazy__Jacky"}</p>
+              </div>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <dialog
+    class="fixed left-1/2 top-1/2 w-[min(52rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-surface p-0 text-foreground shadow-2xl backdrop:bg-canvas/80"
+    data-work-dialog
+  >
+    <div class="p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-3">
+            <h3 class="text-xl font-bold text-foreground" data-dialog-title></h3>
+            <span
+              class="hidden rounded-full border border-accent/35 bg-accent/12 px-3 py-1 text-xs font-semibold text-accent"
+              data-dialog-tag
+            ></span>
+          </div>
+          <p class="mt-1 text-sm text-muted">近期作品資訊</p>
+        </div>
+        <button
+          class="grid size-9 shrink-0 place-items-center rounded-lg border border-border text-muted transition hover:border-accent hover:text-accent"
+          type="button"
+          aria-label="關閉近期作品資訊"
+          data-dialog-close
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="mt-5 overflow-hidden rounded-[1.5rem] border border-dashed border-info/35 bg-canvas">
+        <iframe
+          class="hidden aspect-video w-full"
+          data-dialog-video
+          src=""
+          title=""
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+        <div class="grid aspect-video place-items-center text-sm font-semibold text-info/80" data-dialog-fallback>
+          <span data-dialog-label></span>
+        </div>
+      </div>
+
+      <div class="mt-5 space-y-3 text-sm leading-7 text-muted">
+        <p>模型名稱：<span class="text-foreground" data-dialog-model></span></p>
+        <p>完成時間：<span class="text-foreground" data-dialog-time></span></p>
+        <p>繪師：<span class="text-foreground" data-dialog-artist></span></p>
+        <p>建模師：<span class="text-foreground" data-dialog-modeler></span></p>
+      </div>
+
+      <div class="mt-5 hidden" data-dialog-features-section>
+        <p class="text-sm font-semibold text-foreground">模型功能</p>
+        <ul class="mt-3 flex flex-wrap gap-2" data-dialog-features></ul>
+      </div>
+
+      <div class="mt-5 hidden" data-dialog-sale-plans-section>
+        <p class="text-sm font-semibold text-foreground">販售方案</p>
+        <ul class="mt-3 space-y-2" data-dialog-sale-plans></ul>
+      </div>
+
+      <div class="mt-5 hidden" data-dialog-links-section>
+        <p class="text-sm font-semibold text-foreground">連結</p>
+        <div class="mt-3 flex flex-wrap gap-3" data-dialog-links></div>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  const youtubeIconMarkup = `
+    <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-current">
+      <path d="M23 12.001c0-1.29-.116-2.568-.348-3.821a3.01 3.01 0 0 0-2.118-2.12C18.982 5.75 17.028 5.6 12 5.6c-5.028 0-6.982.15-8.534.46a3.01 3.01 0 0 0-2.118 2.12A21.84 21.84 0 0 0 1 12c0 1.29.116 2.568.348 3.821a3.01 3.01 0 0 0 2.118 2.12C5.018 18.25 6.972 18.4 12 18.4c5.028 0 6.982-.15 8.534-.46a3.01 3.01 0 0 0 2.118-2.12c.232-1.253.348-2.531.348-3.819ZM10 15.5v-7l6 3.5-6 3.5Z"></path>
+    </svg>
+  `;
+  const twitchIconMarkup = `
+    <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-current">
+      <path d="M3 2h18v12l-4 4h-4l-2 2H8v-2H3V2Zm16 11V4H5v12h4v2l2-2h5l3-3Zm-9-6h2v5h-2V7Zm5 0h2v5h-2V7Z"></path>
+    </svg>
+  `;
+
+  document.querySelectorAll("[data-works-carousel]").forEach((carousel) => {
+    const cards = Array.from(carousel.querySelectorAll("[data-work-card]"));
+    const dialog = carousel.querySelector("[data-work-dialog]");
+    const closeButton = carousel.querySelector("[data-dialog-close]");
+    const title = carousel.querySelector("[data-dialog-title]");
+    const label = carousel.querySelector("[data-dialog-label]");
+    const dialogTag = carousel.querySelector("[data-dialog-tag]");
+    const model = carousel.querySelector("[data-dialog-model]");
+    const time = carousel.querySelector("[data-dialog-time]");
+    const artist = carousel.querySelector("[data-dialog-artist]");
+    const modeler = carousel.querySelector("[data-dialog-modeler]");
+    const video = carousel.querySelector("[data-dialog-video]");
+    const fallback = carousel.querySelector("[data-dialog-fallback]");
+    const featuresSection = carousel.querySelector("[data-dialog-features-section]");
+    const featuresList = carousel.querySelector("[data-dialog-features]");
+    const salePlansSection = carousel.querySelector("[data-dialog-sale-plans-section]");
+    const salePlansList = carousel.querySelector("[data-dialog-sale-plans]");
+    const linksSection = carousel.querySelector("[data-dialog-links-section]");
+    const linksContainer = carousel.querySelector("[data-dialog-links]");
+
+    const parseJsonArray = (value) => {
+      try {
+        const parsed = JSON.parse(value || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    };
+
+    const renderFeatures = (features) => {
+      if (!featuresSection || !featuresList) return;
+
+      featuresList.innerHTML = "";
+
+      if (!features.length) {
+        featuresSection.classList.add("hidden");
+        return;
+      }
+
+      featuresSection.classList.remove("hidden");
+
+      features.forEach((feature) => {
+        const item = document.createElement("li");
+        item.className =
+          "rounded-full border border-border bg-canvas px-3 py-1.5 text-sm text-foreground";
+        item.textContent = feature;
+        featuresList.appendChild(item);
+      });
+    };
+
+    const renderTag = (tag) => {
+      if (!dialogTag) return;
+
+      if (!tag) {
+        dialogTag.classList.add("hidden");
+        dialogTag.textContent = "";
+        return;
+      }
+
+      dialogTag.textContent = tag;
+      dialogTag.classList.remove("hidden");
+    };
+
+    const renderSalePlans = (plans) => {
+      if (!salePlansSection || !salePlansList) return;
+
+      salePlansList.innerHTML = "";
+
+      if (!plans.length) {
+        salePlansSection.classList.add("hidden");
+        return;
+      }
+
+      salePlansSection.classList.remove("hidden");
+
+      plans.forEach((plan) => {
+        const item = document.createElement("li");
+        item.className =
+          "rounded-2xl border border-border bg-canvas px-4 py-3 text-sm leading-7 text-foreground";
+        item.textContent = plan;
+        salePlansList.appendChild(item);
+      });
+    };
+
+    const renderLinks = (links) => {
+      if (!linksSection || !linksContainer) return;
+
+      linksContainer.innerHTML = "";
+
+      if (!links.length) {
+        linksSection.classList.add("hidden");
+        return;
+      }
+
+      linksSection.classList.remove("hidden");
+
+      links.forEach((link) => {
+        const anchor = document.createElement("a");
+        anchor.className =
+          "inline-flex items-center gap-2 rounded-full border border-border bg-canvas px-4 py-2 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent";
+        anchor.href = link.href;
+        anchor.target = "_blank";
+        anchor.rel = "noreferrer";
+
+        if (link.platform === "youtube") {
+          const icon = document.createElement("span");
+          icon.className = "text-[#FF0033]";
+          icon.innerHTML = youtubeIconMarkup;
+          anchor.appendChild(icon);
+        }
+
+        if (link.platform === "twitch") {
+          const icon = document.createElement("span");
+          icon.className = "text-[#9146FF]";
+          icon.innerHTML = twitchIconMarkup;
+          anchor.appendChild(icon);
+        }
+
+        const text = document.createElement("span");
+        text.textContent = link.label;
+        anchor.appendChild(text);
+
+        linksContainer.appendChild(anchor);
+      });
+    };
+
+    const resetDialogMedia = () => {
+      if (!video || !fallback || !label) return;
+
+      video.setAttribute("src", "");
+      video.setAttribute("title", "");
+      video.classList.add("hidden");
+      fallback.classList.remove("hidden");
+      label.textContent = "作品預覽圖";
+      renderTag("");
+      renderFeatures([]);
+      renderSalePlans([]);
+      renderLinks([]);
+    };
+
+    cards.forEach((card) => {
+      card.addEventListener("click", () => {
+        if (!dialog || !title || !label || !model || !time || !artist || !modeler) return;
+
+        title.textContent = card.dataset.title || "";
+        label.textContent = card.dataset.label || "作品預覽圖";
+        renderTag(card.dataset.tag || "");
+        model.textContent = card.dataset.title || "";
+        time.textContent = card.dataset.time || "";
+        artist.textContent = card.dataset.artist || "";
+        modeler.textContent = card.dataset.modeler || "";
+        renderFeatures(parseJsonArray(card.dataset.features));
+        renderSalePlans(parseJsonArray(card.dataset.salePlans));
+        renderLinks(parseJsonArray(card.dataset.links));
+
+        if (video && fallback && card.dataset.videoEmbed) {
+          video.setAttribute("src", card.dataset.videoEmbed);
+          video.setAttribute("title", card.dataset.videoTitle || `${card.dataset.title || "作品"} 展示影片`);
+          video.classList.remove("hidden");
+          fallback.classList.add("hidden");
+        } else {
+          video?.setAttribute("src", "");
+          video?.setAttribute("title", "");
+          video?.classList.add("hidden");
+          fallback?.classList.remove("hidden");
+          label.textContent = card.dataset.label || "作品預覽圖";
+        }
+
+        dialog.showModal();
+      });
+    });
+
+    closeButton?.addEventListener("click", () => dialog?.close());
+    dialog?.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog?.addEventListener("close", resetDialogMedia);
+  });
+</script>
+
+<style>
+  [data-works-track] {
+    gap: var(--marquee-gap);
+    animation: works-marquee var(--marquee-duration) linear infinite;
+  }
+
+  @keyframes works-marquee {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(calc(-50% - (var(--marquee-gap) / 2)));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-works-track] {
+      animation: none;
+      transform: none;
+    }
+
+    [data-work-card] {
+      transition: none;
+    }
+  }
+</style>

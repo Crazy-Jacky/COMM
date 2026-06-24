@@ -1,0 +1,172 @@
+---
+import { addons } from "../content/site";
+
+const filters = ["表情", "配件", "動作"];
+---
+
+<section class="mx-auto max-w-7xl px-4 pb-3 pt-10 sm:px-6 lg:px-8">
+  <details class="rounded-[2rem] border border-border bg-surface p-6 shadow-2xl shadow-canvas/35" data-addon-panel>
+    <summary class="flex cursor-pointer list-none items-center justify-between gap-4">
+      <h2 class="text-2xl font-bold tracking-normal text-foreground">加購項目</h2>
+      <span class="text-lg leading-none text-foreground transition" data-addon-arrow aria-hidden="true">▾</span>
+    </summary>
+
+    <div class="mt-8">
+      <div class="flex justify-end gap-2" aria-label="加購項目篩選">
+        {
+          filters.map((filter, index) => (
+            <button
+              class="rounded-xl border border-border px-4 py-2 text-sm font-bold text-foreground shadow-md shadow-canvas/20 transition data-[active=true]:bg-foreground data-[active=true]:text-canvas"
+              type="button"
+              data-addon-filter={filter}
+              data-active={index === 0 ? "true" : "false"}
+            >
+              {filter}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-addon-list>
+        {
+          addons.map((addon) => {
+            const hasPreview = Boolean(addon.previewVideoFile || addon.previewImage || addon.previewText);
+
+            return (
+              <article class="group relative rounded-xl border border-border bg-canvas p-4" data-addon-item data-type={addon.type} tabindex="0">
+                {
+                  hasPreview && (
+                    <div class="pointer-events-none absolute left-1/2 top-1/2 z-20 w-52 -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-surface p-3 opacity-0 shadow-2xl shadow-canvas/40 transition group-hover:opacity-100 group-focus:opacity-100">
+                      {
+                        addon.previewVideoFile ? (
+                          <video
+                            class="block aspect-square w-full rounded-xl border border-dashed border-info/35 bg-canvas object-cover"
+                            src={addon.previewVideoFile}
+                            poster={addon.previewImage || undefined}
+                            autoplay
+                            muted
+                            loop
+                            playsinline
+                            preload="metadata"
+                          ></video>
+                        ) : addon.previewImage ? (
+                          <img
+                            class="block aspect-square w-full rounded-xl border border-dashed border-info/35 bg-canvas object-cover"
+                            src={addon.previewImage}
+                            alt={`${addon.title} 示意圖`}
+                            width={addon.previewWidth || 480}
+                            height={addon.previewHeight || 480}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        ) : (
+                          <div class="grid min-h-32 place-items-center rounded-xl border border-dashed border-info/35 bg-canvas px-4 py-5 text-center text-sm font-semibold leading-relaxed whitespace-pre-line text-info/80">
+                            {addon.previewText}
+                          </div>
+                        )
+                      }
+                    </div>
+                  )
+                }
+                <h3 class="text-sm font-bold text-foreground">{addon.title}</h3>
+                <p class="mt-2 text-sm text-muted">{addon.price}</p>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </details>
+</section>
+
+<script>
+  document.querySelectorAll("[data-addon-panel]").forEach((panel) => {
+    const filters = Array.from(panel.querySelectorAll("[data-addon-filter]"));
+    const items = Array.from(panel.querySelectorAll("[data-addon-item]"));
+    const validFilters = new Set(filters.map((filter) => filter.dataset.addonFilter).filter(Boolean));
+
+    const readStateFromUrl = () => {
+      const params = new URL(window.location.href).searchParams;
+      const filter = params.get("addon-filter");
+
+      return {
+        isOpen: params.get("addons") === "open",
+        filter: filter && validFilters.has(filter) ? filter : "表情",
+      };
+    };
+
+    const syncUrl = ({ isOpen, filter }, historyMode = "push") => {
+      const nextUrl = new URL(window.location.href);
+
+      if (isOpen) {
+        nextUrl.searchParams.set("addons", "open");
+      } else {
+        nextUrl.searchParams.delete("addons");
+      }
+
+      if (filter === "表情") {
+        nextUrl.searchParams.delete("addon-filter");
+      } else {
+        nextUrl.searchParams.set("addon-filter", filter);
+      }
+
+      window.history[historyMode === "replace" ? "replaceState" : "pushState"](null, "", nextUrl);
+    };
+
+    const setFilter = (type) => {
+      const nextType = validFilters.has(type) ? type : "表情";
+
+      filters.forEach((filter) => {
+        filter.dataset.active = filter.dataset.addonFilter === nextType ? "true" : "false";
+      });
+
+      items.forEach((item) => {
+        item.hidden = item.dataset.type !== nextType;
+      });
+    };
+
+    filters.forEach((filter) => {
+      filter.addEventListener("click", () => {
+        const nextFilter = filter.dataset.addonFilter || "表情";
+        setFilter(nextFilter);
+        syncUrl(
+          {
+            isOpen: panel.open,
+            filter: nextFilter,
+          },
+          "push",
+        );
+      });
+    });
+
+    panel.addEventListener("toggle", () => {
+      const activeFilter =
+        panel.querySelector('[data-addon-filter][data-active="true"]')?.dataset.addonFilter || "表情";
+
+      syncUrl(
+        {
+          isOpen: panel.open,
+          filter: activeFilter,
+        },
+        "push",
+      );
+    });
+
+    window.addEventListener("popstate", () => {
+      const state = readStateFromUrl();
+      panel.open = state.isOpen;
+      setFilter(state.filter);
+    });
+
+    const initialState = readStateFromUrl();
+    panel.open = initialState.isOpen;
+    setFilter(initialState.filter);
+    syncUrl(initialState, "replace");
+  });
+</script>
+
+<style>
+  [data-addon-panel][open] [data-addon-arrow] {
+    transform: rotate(180deg);
+  }
+</style>

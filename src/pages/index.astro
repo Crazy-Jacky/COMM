@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HeroSection from "../components/HeroSection.astro";
+import RecentWorksCarousel from "../components/RecentWorksCarousel.astro";
+import ProfileSection from "../components/ProfileSection.astro";
+import { homepageRecentWorksV2 } from "../content/site";
+---
+
+<BaseLayout title="首頁">
+  <HeroSection />
+
+  <RecentWorksCarousel items={homepageRecentWorksV2} />
+
+  <ProfileSection />
+</BaseLayout>

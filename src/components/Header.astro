@@ -1,0 +1,102 @@
+---
+import { navigation, siteMeta } from "../content/site";
+
+type Props = {
+  currentPath: string;
+};
+
+const { currentPath } = Astro.props;
+
+const isActive = (href: string) => {
+  if (href === "/") return currentPath === "/";
+  return currentPath.startsWith(href);
+};
+
+const icons = {
+  "/": '<path d="m3 10.5 9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/>',
+  "/commission/": '<path d="M8 3h8l3 3v15H5V3h3Z"/><path d="M16 3v4h4"/><path d="M8 11h8"/><path d="M8 15h6"/>',
+  "/portfolio/": '<path d="M5 5h14v14H5z"/><path d="m8 15 2.5-3 2 2.5L15 11l4 5"/><circle cx="9" cy="9" r="1.2"/>',
+  "/shop/": '<path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+  "/artists/": '<path d="M12 3a4 4 0 0 0-4 4c0 3 4 7 4 7s4-4 4-7a4 4 0 0 0-4-4Z"/><path d="M7 17c1.3 1.8 3 2.8 5 2.8s3.7-1 5-2.8"/><path d="M10.5 7h.01"/><path d="M13.5 7h.01"/>',
+  "/contact/": '<path d="M7 4h3l1.5 4-2 1.2a10 10 0 0 0 5.3 5.3l1.2-2 4 1.5v3a2 2 0 0 1-2 2A14 14 0 0 1 5 6a2 2 0 0 1 2-2Z"/>',
+};
+---
+
+<header class="sticky top-0 z-40 border-b border-border/80 bg-canvas/90 text-foreground shadow-sm backdrop-blur">
+  <nav class="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8" aria-label="主要導覽">
+    <a class="flex items-center text-sm font-bold tracking-normal text-foreground sm:text-base" href="/">
+      <span translate="no">{siteMeta.name} Live2D</span>
+    </a>
+
+    <div class="hidden items-center gap-5 md:flex">
+      {
+        navigation.map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              "inline-flex h-9 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition",
+              isActive(item.href)
+                ? item.cta
+                  ? "bg-foreground text-accent shadow-sm"
+                  : "bg-foreground text-canvas shadow-sm"
+                : item.cta
+                  ? "text-accent hover:bg-accent/10"
+                  : "text-muted hover:bg-surface hover:text-foreground",
+            ]}
+          >
+            <svg
+              class="size-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              set:html={icons[item.href]}
+            />
+            {item.label}
+          </a>
+        ))
+      }
+    </div>
+
+    <details class="relative md:hidden">
+      <summary class="list-none rounded-xl border border-border/25 bg-canvas px-4 py-2 text-sm font-semibold text-foreground">
+        選單
+      </summary>
+      <div class="absolute right-0 mt-3 grid w-52 gap-1 rounded-lg border border-border bg-surface p-2 shadow-2xl">
+        {
+          navigation.map((item) => (
+            <a
+              href={item.href}
+              class:list={[
+                "inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold",
+                isActive(item.href)
+                  ? item.cta
+                    ? "bg-foreground text-accent"
+                    : "bg-foreground text-canvas"
+                  : item.cta
+                    ? "text-accent hover:bg-accent/10"
+                    : "text-muted hover:bg-elevated hover:text-foreground",
+              ]}
+            >
+              <svg
+                class="size-4 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                set:html={icons[item.href]}
+              />
+              {item.label}
+            </a>
+          ))
+        }
+      </div>
+    </details>
+  </nav>
+</header>

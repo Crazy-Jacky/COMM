@@ -1,0 +1,28 @@
+---
+type Step = {
+  title: string;
+  copy: string;
+};
+
+type Props = {
+  steps: Step[];
+};
+
+const { steps } = Astro.props;
+---
+
+<div class="mx-auto grid max-w-4xl gap-4">
+  {
+    steps.map((step, index) => (
+      <article class="grid gap-4 rounded-lg border border-border bg-surface p-5 sm:grid-cols-[64px_1fr]">
+        <div class="grid size-12 place-items-center rounded-full border border-accent/50 bg-accent/10 text-sm font-semibold text-accent">
+          {index + 1}
+        </div>
+        <div>
+          <h3 class="text-xl font-semibold text-foreground">{step.title}</h3>
+          <p class="mt-2 text-sm leading-7 text-muted">{step.copy}</p>
+        </div>
+      </article>
+    ))
+  }
+</div>

@@ -1,0 +1,48 @@
+---
+type Item = {
+  title: string;
+  copy: string;
+  category?: string;
+  year?: string;
+  artist?: string;
+  price?: string;
+  status?: string;
+  style?: string;
+  type?: string;
+};
+
+type Props = {
+  items: Item[];
+  mode?: "visual" | "plain";
+};
+
+const { items, mode = "plain" } = Astro.props;
+---
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {
+    items.map((item, index) => (
+      <article class="group rounded-lg border border-border bg-surface p-5 transition hover:-translate-y-1 hover:border-info/60 hover:bg-elevated">
+        {mode === "visual" && (
+          <div class="mb-5 aspect-square rounded-md border border-border bg-[linear-gradient(135deg,var(--color-elevated),var(--color-surface)_42%,rgba(84,214,197,.18))] p-4">
+            <div class="flex h-full items-end justify-between rounded-md border border-border/70 bg-canvas/45 p-4">
+              <span class="text-4xl font-semibold text-accent/80">{String(index + 1).padStart(2, "0")}</span>
+              <span class="rounded-full bg-info/15 px-3 py-1 text-xs text-info">{item.category || item.status || item.type}</span>
+            </div>
+          </div>
+        )}
+        <div class="flex flex-wrap gap-2 text-xs text-info">
+          {item.category && <span>{item.category}</span>}
+          {item.year && <span>{item.year}</span>}
+          {item.price && <span>{item.price}</span>}
+          {item.status && <span>{item.status}</span>}
+          {item.type && <span>{item.type}</span>}
+        </div>
+        <h3 class="mt-3 text-xl font-semibold text-foreground">{item.title || item.name}</h3>
+        {item.artist && <p class="mt-2 text-sm text-muted">繪師：{item.artist}</p>}
+        {item.style && <p class="mt-2 text-sm text-muted">{item.style}</p>}
+        <p class="mt-4 text-sm leading-7 text-muted">{item.copy}</p>
+      </article>
+    ))
+  }
+</div>

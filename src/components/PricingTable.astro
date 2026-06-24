@@ -1,0 +1,29 @@
+---
+import { pricingComparison } from "../content/site";
+---
+
+<section class="rounded-[2rem] border border-border bg-surface p-6 shadow-2xl shadow-canvas/35 sm:p-8">
+  <h2 class="text-2xl font-bold tracking-normal text-foreground">{pricingComparison.title}</h2>
+
+  <div class="mt-6 overflow-x-auto rounded-2xl border border-border bg-canvas">
+    <table class="w-full min-w-[760px] table-fixed border-collapse text-left">
+      <thead class="bg-elevated text-sm text-foreground">
+        <tr>
+          {pricingComparison.columns.map((column) => <th class="px-4 py-5 font-bold">{column}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          pricingComparison.rows.map((row) => (
+            <tr class="border-t border-border align-middle">
+              <th class="px-4 py-4 text-sm font-bold text-foreground">{row[0]}</th>
+              {row.slice(1).map((cell) => (
+                <td class="px-4 py-4 text-sm text-muted">{cell}</td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

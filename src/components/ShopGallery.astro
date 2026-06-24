@@ -1,0 +1,328 @@
+---
+import { shopItems } from "../content/site";
+
+const filters = ["全部", "正比V皮", "Q版V皮"];
+---
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8" data-shop-gallery>
+  <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+    <div>
+      <p class="text-sm font-semibold text-accent">Shop</p>
+      <h1 class="mt-2 text-4xl font-bold tracking-normal text-foreground">商店</h1>
+      <p class="mt-4 text-base leading-7 text-muted">若想要購買，請聯絡 Crazy__Jacky。</p>
+    </div>
+
+    <div class="flex flex-wrap gap-2 lg:self-end lg:justify-end" aria-label="商店分類篩選">
+      {
+        filters.map((filter, index) => (
+          <button
+            class="rounded-xl border border-border px-4 py-2 text-sm font-bold text-foreground shadow-md shadow-canvas/20 transition data-[active=true]:bg-foreground data-[active=true]:text-canvas"
+            type="button"
+            data-shop-filter={filter}
+            data-active={index === 0 ? "true" : "false"}
+          >
+            {filter}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-4" data-shop-list>
+    {
+      shopItems.map((item) => (
+        <button
+          class="group flex flex-col overflow-hidden rounded-[1.5rem] border border-border bg-surface text-left shadow-lg shadow-canvas/30 transition hover:-translate-y-1 hover:border-info/60"
+          type="button"
+          data-shop-item
+          data-category={item.category}
+          data-title={item.title}
+          data-time={item.completedAt}
+          data-status={item.status}
+          data-artist={item.artist || "未提供"}
+          data-modeler={item.modeler || "Crazy__Jacky"}
+          data-tag={item.tag || item.status || ""}
+          data-features={JSON.stringify(item.features ?? [])}
+          data-sale-plans={JSON.stringify(item.salePlans ?? [])}
+          data-video-embed={item.detailVideoEmbed || ""}
+          data-video-title={item.detailVideoTitle || ""}
+        >
+          <div class="relative aspect-square w-full overflow-hidden border-b border-border/70 bg-[linear-gradient(135deg,var(--color-elevated),var(--color-surface)_45%,rgba(84,214,197,.12))]">
+            {
+              item.previewImage ? (
+                <img
+                  class="block h-full w-full object-cover object-center"
+                  src={item.previewImage}
+                  alt={`${item.title} 預覽圖`}
+                  width={item.previewWidth}
+                  height={item.previewHeight}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span class="grid size-full place-items-center px-6 text-center text-sm font-semibold text-info/90">
+                  {item.title}
+                </span>
+              )
+            }
+          </div>
+
+          <div class="flex flex-1 flex-col p-5">
+            <div class="flex items-start justify-between gap-4">
+              <h2 class="text-lg font-bold text-foreground">{item.title}</h2>
+              <span class="shrink-0 rounded-full border border-accent/35 bg-accent/12 px-3 py-1 text-xs font-semibold text-accent">
+                {item.tag || item.status}
+              </span>
+            </div>
+            <div class="mt-5 space-y-1.5 text-sm leading-7 text-muted">
+              <p>完成時間：{item.completedAt}</p>
+              <p>繪師：{item.artist || "未提供"}</p>
+              <p>建模師：{item.modeler || "Crazy__Jacky"}</p>
+            </div>
+          </div>
+        </button>
+      ))
+    }
+  </div>
+
+  <dialog class="fixed left-1/2 top-1/2 w-[min(52rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-surface p-0 text-foreground shadow-2xl backdrop:bg-canvas/80" data-shop-dialog>
+    <div class="p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-3">
+            <h3 class="text-xl font-bold text-foreground" data-dialog-title></h3>
+            <span
+              class="hidden rounded-full border border-accent/35 bg-accent/12 px-3 py-1 text-xs font-semibold text-accent"
+              data-dialog-tag
+            ></span>
+          </div>
+          <p class="mt-1 text-sm text-muted">商店模型資訊</p>
+        </div>
+        <button class="grid size-9 shrink-0 place-items-center rounded-lg border border-border text-muted transition hover:border-accent hover:text-accent" type="button" aria-label="關閉商店展示" data-dialog-close>
+          ×
+        </button>
+      </div>
+
+      <div class="mt-5 overflow-hidden rounded-[1.5rem] border border-dashed border-info/35 bg-canvas">
+        <iframe
+          class="hidden aspect-video w-full"
+          data-dialog-video
+          src=""
+          title=""
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+        <div class="grid aspect-video place-items-center text-sm font-semibold text-info/80" data-dialog-fallback>
+          <span data-dialog-label>模型預覽圖</span>
+        </div>
+      </div>
+
+      <div class="mt-5 space-y-3 text-sm leading-7 text-muted">
+        <p>模型名稱：<span class="text-foreground" data-dialog-model></span></p>
+        <p>販售狀態：<span class="text-foreground" data-dialog-status></span></p>
+        <p>完成時間：<span class="text-foreground" data-dialog-time></span></p>
+        <p>繪師：<span class="text-foreground" data-dialog-artist></span></p>
+        <p>建模師：<span class="text-foreground" data-dialog-modeler></span></p>
+      </div>
+
+      <div class="mt-5 hidden" data-dialog-features-section>
+        <p class="text-sm font-semibold text-foreground">模型功能</p>
+        <ul class="mt-3 flex flex-wrap gap-2" data-dialog-features></ul>
+      </div>
+
+      <div class="mt-5 hidden" data-dialog-sale-plans-section>
+        <p class="text-sm font-semibold text-foreground">販售方案</p>
+        <ul class="mt-3 space-y-2" data-dialog-sale-plans></ul>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  document.querySelectorAll("[data-shop-gallery]").forEach((gallery) => {
+    const filters = Array.from(gallery.querySelectorAll("[data-shop-filter]"));
+    const items = Array.from(gallery.querySelectorAll("[data-shop-item]"));
+    const dialog = gallery.querySelector("[data-shop-dialog]");
+    const closeButton = gallery.querySelector("[data-dialog-close]");
+    const title = gallery.querySelector("[data-dialog-title]");
+    const label = gallery.querySelector("[data-dialog-label]");
+    const dialogTag = gallery.querySelector("[data-dialog-tag]");
+    const model = gallery.querySelector("[data-dialog-model]");
+    const time = gallery.querySelector("[data-dialog-time]");
+    const status = gallery.querySelector("[data-dialog-status]");
+    const artist = gallery.querySelector("[data-dialog-artist]");
+    const modeler = gallery.querySelector("[data-dialog-modeler]");
+    const video = gallery.querySelector("[data-dialog-video]");
+    const fallback = gallery.querySelector("[data-dialog-fallback]");
+    const featuresSection = gallery.querySelector("[data-dialog-features-section]");
+    const featuresList = gallery.querySelector("[data-dialog-features]");
+    const salePlansSection = gallery.querySelector("[data-dialog-sale-plans-section]");
+    const salePlansList = gallery.querySelector("[data-dialog-sale-plans]");
+    const validFilters = new Set(filters.map((filter) => filter.dataset.shopFilter).filter(Boolean));
+
+    const parseJsonArray = (value) => {
+      try {
+        const parsed = JSON.parse(value || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    };
+
+    const renderTag = (tag) => {
+      if (!dialogTag) return;
+
+      if (!tag) {
+        dialogTag.classList.add("hidden");
+        dialogTag.textContent = "";
+        return;
+      }
+
+      dialogTag.textContent = tag;
+      dialogTag.classList.remove("hidden");
+    };
+
+    const renderFeatures = (features) => {
+      if (!featuresSection || !featuresList) return;
+
+      featuresList.innerHTML = "";
+
+      if (!features.length) {
+        featuresSection.classList.add("hidden");
+        return;
+      }
+
+      featuresSection.classList.remove("hidden");
+
+      features.forEach((feature) => {
+        const item = document.createElement("li");
+        item.className =
+          "rounded-full border border-border bg-canvas px-3 py-1.5 text-sm text-foreground";
+        item.textContent = feature;
+        featuresList.appendChild(item);
+      });
+    };
+
+    const renderSalePlans = (plans) => {
+      if (!salePlansSection || !salePlansList) return;
+
+      salePlansList.innerHTML = "";
+
+      if (!plans.length) {
+        salePlansSection.classList.add("hidden");
+        return;
+      }
+
+      salePlansSection.classList.remove("hidden");
+
+      plans.forEach((plan) => {
+        const item = document.createElement("li");
+        item.className =
+          "rounded-2xl border border-border bg-canvas px-4 py-3 text-sm leading-7 text-foreground";
+        item.textContent = plan;
+        salePlansList.appendChild(item);
+      });
+    };
+
+    const resetDialogMedia = () => {
+      if (!video || !fallback || !label) return;
+
+      video.setAttribute("src", "");
+      video.setAttribute("title", "");
+      video.classList.add("hidden");
+      fallback.classList.remove("hidden");
+      label.textContent = "模型預覽圖";
+      renderTag("");
+      renderFeatures([]);
+      renderSalePlans([]);
+    };
+
+    const readFilterFromUrl = () => {
+      const category = new URL(window.location.href).searchParams.get("category");
+      return category && validFilters.has(category) ? category : "全部";
+    };
+
+    const syncUrl = (category, historyMode = "push") => {
+      const nextUrl = new URL(window.location.href);
+
+      if (category === "全部") {
+        nextUrl.searchParams.delete("category");
+      } else {
+        nextUrl.searchParams.set("category", category);
+      }
+
+      window.history[historyMode === "replace" ? "replaceState" : "pushState"](null, "", nextUrl);
+    };
+
+    const setFilter = (category, options = {}) => {
+      const nextCategory = validFilters.has(category) ? category : "全部";
+
+      filters.forEach((filter) => {
+        filter.dataset.active = filter.dataset.shopFilter === nextCategory ? "true" : "false";
+      });
+
+      items.forEach((item) => {
+        item.hidden = nextCategory !== "全部" && item.dataset.category !== nextCategory;
+      });
+
+      if (options.syncUrl) {
+        syncUrl(nextCategory, options.historyMode);
+      }
+    };
+
+    filters.forEach((filter) => {
+      filter.addEventListener("click", () =>
+        setFilter(filter.dataset.shopFilter || "全部", {
+          syncUrl: true,
+          historyMode: "push",
+        }),
+      );
+    });
+
+    items.forEach((item) => {
+      item.addEventListener("click", () => {
+        if (!dialog || !title || !model || !time || !status || !artist || !modeler) return;
+
+        title.textContent = item.dataset.title || "";
+        renderTag(item.dataset.tag || "");
+        model.textContent = item.dataset.title || "";
+        time.textContent = item.dataset.time || "";
+        status.textContent = item.dataset.status || "";
+        artist.textContent = item.dataset.artist || "";
+        modeler.textContent = item.dataset.modeler || "";
+        renderFeatures(parseJsonArray(item.dataset.features));
+        renderSalePlans(parseJsonArray(item.dataset.salePlans));
+
+        if (video && fallback && item.dataset.videoEmbed) {
+          video.setAttribute("src", item.dataset.videoEmbed);
+          video.setAttribute("title", item.dataset.videoTitle || `${item.dataset.title || "模型"} 展示影片`);
+          video.classList.remove("hidden");
+          fallback.classList.add("hidden");
+        } else {
+          video?.setAttribute("src", "");
+          video?.setAttribute("title", "");
+          video?.classList.add("hidden");
+          fallback?.classList.remove("hidden");
+        }
+
+        dialog.showModal();
+      });
+    });
+
+    closeButton?.addEventListener("click", () => dialog?.close());
+    dialog?.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog?.addEventListener("close", resetDialogMedia);
+
+    window.addEventListener("popstate", () => {
+      setFilter(readFilterFromUrl());
+    });
+
+    setFilter(readFilterFromUrl(), {
+      syncUrl: true,
+      historyMode: "replace",
+    });
+  });
+</script>

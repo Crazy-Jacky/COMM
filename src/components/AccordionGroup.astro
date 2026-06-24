@@ -1,0 +1,36 @@
+---
+type Item = {
+  title: string;
+  copy: string;
+};
+
+type Props = {
+  items: Item[];
+  framed?: boolean;
+  defaultOpenCount?: number;
+};
+
+const { items, framed = false, defaultOpenCount = framed ? 2 : 1 } = Astro.props;
+---
+
+<div
+  class:list={[
+    "mx-auto grid gap-3",
+    framed
+      ? "max-w-7xl rounded-[2rem] border border-border bg-surface p-6 shadow-2xl shadow-canvas/35 sm:p-8"
+      : "max-w-4xl",
+  ]}
+>
+  {framed && <h2 class="mb-4 text-2xl font-bold tracking-normal text-foreground">常見問題</h2>}
+  {
+    items.map((item, index) => (
+      <details class="group rounded-xl border border-border bg-canvas p-5" open={index < defaultOpenCount}>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-foreground">
+          {item.title}
+          <span class="text-lg leading-none text-foreground transition group-open:rotate-180" aria-hidden="true">▾</span>
+        </summary>
+        <p class="mt-4 whitespace-pre-line text-sm leading-7 text-muted">{item.copy}</p>
+      </details>
+    ))
+  }
+</div>

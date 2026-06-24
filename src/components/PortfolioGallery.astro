@@ -1,0 +1,511 @@
+---
+import { portfolioItems } from "../content/site";
+
+const filters = ["全部", "正比V皮", "Doro V皮", "Q版V皮", "Live2D動畫", "三視圖", "其他展示"];
+
+const toSortValue = (value: string | undefined) => {
+  if (!value) return 0;
+
+  const normalized = value.replace(/\s+/g, "").replace(/[.]/g, "/");
+  const [year = "0", month = "0"] = normalized.split("/");
+
+  return Number(year) * 100 + Number(month);
+};
+
+const sortedPortfolioItems = [...portfolioItems].sort(
+  (left, right) => toSortValue(right.completedAt || right.year) - toSortValue(left.completedAt || left.year),
+);
+
+const wrappedCardTitles = new Map([
+  ["RedSoda V皮班第五期 課件妹小英", ["RedSoda V皮班第五期", "課件妹小英"]],
+  ["RedSoda 動畫概念課第一期 汐 - 表演動畫", ["RedSoda 動畫概念課第一期", "汐 - 表演動畫"]],
+  ["RedSoda 動畫概念課第一期 西貝魯 - 循環動畫", ["RedSoda 動畫概念課第一期", "西貝魯 - 循環動畫"]],
+]);
+
+const getWrappedCardTitleLines = (title: string) => wrappedCardTitles.get(title) ?? null;
+---
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8" data-portfolio-gallery>
+  <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+    <div>
+      <p class="text-sm font-semibold text-accent">Portfolio</p>
+      <h1 class="mt-2 text-4xl font-bold tracking-normal text-foreground">作品</h1>
+    </div>
+
+    <div class="flex flex-wrap gap-2 lg:self-end lg:justify-end" aria-label="作品分類篩選">
+      {
+        filters.map((filter, index) => (
+          <button
+            class="rounded-xl border border-border px-4 py-2 text-sm font-bold text-foreground shadow-md shadow-canvas/20 transition data-[active=true]:bg-foreground data-[active=true]:text-canvas"
+            type="button"
+            data-portfolio-filter={filter}
+            data-active={index === 0 ? "true" : "false"}
+          >
+            {filter}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-4" data-portfolio-list>
+    {
+      sortedPortfolioItems.map((item) => (
+        <button
+          class="group flex flex-col overflow-hidden rounded-[1.5rem] border border-border bg-surface text-left shadow-lg shadow-canvas/30 transition hover:-translate-y-1 hover:border-info/60"
+          type="button"
+          data-portfolio-item
+          data-category={item.category}
+          data-featured={item.featured ? "true" : "false"}
+          data-title={item.title}
+          data-label={item.title}
+          data-time={item.completedAt || item.year || "未標示"}
+          data-dialog-time-value={item.dialogTime || item.completedAt || item.year || "未標示"}
+          data-artist={item.artist || "未標示"}
+          data-dialog-artist-value={item.dialogArtist || item.artist || "未標示"}
+          data-modeler={item.modeler || "Crazy__Jacky"}
+          data-dialog-modeler-value={item.dialogModeler || item.modeler || "Crazy__Jacky"}
+          data-status={item.status || ""}
+          data-tag={item.tag || item.status || ""}
+          data-video-embed={item.detailVideoEmbed || ""}
+          data-video-file={item.detailVideoFile || ""}
+          data-video-loop={item.detailVideoLoop ? "true" : "false"}
+          data-video-title={item.detailVideoTitle || ""}
+          data-preview-image={item.previewImage || ""}
+          data-detail-image={item.detailImage || item.previewImage || ""}
+          data-features={JSON.stringify(item.features ?? [])}
+          data-sale-plans={JSON.stringify(item.salePlans ?? [])}
+          data-links={JSON.stringify(item.links ?? [])}
+        >
+          <div class="relative aspect-square w-full overflow-hidden border-b border-border/70 bg-[linear-gradient(135deg,var(--color-elevated),var(--color-surface)_45%,rgba(84,214,197,.12))]">
+            {
+              item.previewVideoFile ? (
+                <video
+                  class="block h-full w-full object-cover object-center"
+                  src={item.previewVideoFile}
+                  poster={item.previewImage || undefined}
+                  autoplay
+                  muted
+                  loop={item.previewVideoLoop !== false}
+                  playsinline
+                  preload="metadata"
+                ></video>
+              ) : item.previewImage ? (
+                <img
+                  class="block h-full w-full object-cover object-center"
+                  src={item.previewImage}
+                  alt={`${item.title} 預覽圖`}
+                  width={item.previewWidth}
+                  height={item.previewHeight}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span class="grid size-full place-items-center px-6 text-center text-sm font-semibold text-info/90">
+                  {item.title}
+                </span>
+              )
+            }
+          </div>
+
+          <div class="flex flex-1 flex-col p-5">
+            <div class="flex items-start justify-between gap-4">
+              <h2
+                class:list={[
+                  "font-bold text-foreground",
+                  getWrappedCardTitleLines(item.title) ? "text-[0.95rem] leading-snug" : "text-lg",
+                ]}
+              >
+                {
+                  getWrappedCardTitleLines(item.title)?.map((line) => <span class="block">{line}</span>) ?? item.title
+                }
+              </h2>
+              {
+                (item.tag || item.status) && (
+                  <span class="shrink-0 rounded-full border border-accent/35 bg-accent/12 px-3 py-1 text-xs font-semibold text-accent">
+                    {item.tag || item.status}
+                  </span>
+                )
+              }
+            </div>
+            <div class="mt-5 space-y-1.5 text-sm leading-7 text-muted">
+              <p>完成時間：{item.completedAt || item.year || "未標示"}</p>
+              <p>繪師：{item.artist || "未標示"}</p>
+              <p>建模師：{item.modeler || "Crazy__Jacky"}</p>
+            </div>
+          </div>
+        </button>
+      ))
+    }
+  </div>
+
+  <dialog class="fixed left-1/2 top-1/2 w-[min(52rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-surface p-0 text-foreground shadow-2xl backdrop:bg-canvas/80" data-portfolio-dialog>
+    <div class="p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-3">
+            <h3 class="text-xl font-bold text-foreground" data-dialog-title></h3>
+            <span
+              class="hidden rounded-full border border-accent/35 bg-accent/12 px-3 py-1 text-xs font-semibold text-accent"
+              data-dialog-tag
+            ></span>
+          </div>
+          <p class="mt-1 text-sm text-muted">作品詳細資訊</p>
+        </div>
+        <button class="grid size-9 shrink-0 place-items-center rounded-lg border border-border text-muted transition hover:border-accent hover:text-accent" type="button" aria-label="關閉作品展示" data-dialog-close>
+          ×
+        </button>
+      </div>
+
+      <div class="mt-5 overflow-hidden rounded-[1.5rem] border border-dashed border-info/35 bg-canvas">
+        <iframe
+          class="hidden aspect-video w-full"
+          data-dialog-video
+          src=""
+          title=""
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+        <video
+          class="hidden aspect-video w-full bg-black"
+          data-dialog-local-video
+          controls
+          muted
+          playsinline
+          preload="metadata"
+        ></video>
+        <div class="grid aspect-video place-items-center text-sm font-semibold text-info/80" data-dialog-fallback>
+          <img class="hidden h-full w-full object-contain" data-dialog-image src="" alt="" loading="lazy" decoding="async" />
+          <span data-dialog-label>作品預覽圖</span>
+        </div>
+      </div>
+
+      <div class="mt-5 space-y-3 text-sm leading-7 text-muted">
+        <p>模型名稱：<span class="text-foreground" data-dialog-model></span></p>
+        <p class="hidden" data-dialog-status-row>販售狀態：<span class="text-foreground" data-dialog-status></span></p>
+        <p>完成時間：<span class="text-foreground" data-dialog-time></span></p>
+        <p>繪師資訊：<span class="text-foreground" data-dialog-artist></span></p>
+        <p>建模師：<span class="text-foreground" data-dialog-modeler></span></p>
+      </div>
+
+      <div class="mt-5 hidden" data-dialog-features-section>
+        <p class="text-sm font-semibold text-foreground">模型功能</p>
+        <ul class="mt-3 flex flex-wrap gap-2" data-dialog-features></ul>
+      </div>
+
+      <div class="mt-5 hidden" data-dialog-sale-plans-section>
+        <p class="text-sm font-semibold text-foreground">販售方案</p>
+        <ul class="mt-3 space-y-2" data-dialog-sale-plans></ul>
+      </div>
+
+      <div class="mt-5 hidden" data-dialog-links-section>
+        <p class="text-sm font-semibold text-foreground">連結</p>
+        <div class="mt-3 flex flex-wrap gap-3" data-dialog-links></div>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  document.querySelectorAll("[data-portfolio-gallery]").forEach((gallery) => {
+    const youtubeIconMarkup = `
+      <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-current">
+        <path d="M23 12.001c0-1.29-.116-2.568-.348-3.821a3.01 3.01 0 0 0-2.118-2.12C18.982 5.75 17.028 5.6 12 5.6c-5.028 0-6.982.15-8.534.46a3.01 3.01 0 0 0-2.118 2.12A21.84 21.84 0 0 0 1 12c0 1.29.116 2.568.348 3.821a3.01 3.01 0 0 0 2.118 2.12C5.018 18.25 6.972 18.4 12 18.4c5.028 0 6.982-.15 8.534-.46a3.01 3.01 0 0 0 2.118-2.12c.232-1.253.348-2.531.348-3.819ZM10 15.5v-7l6 3.5-6 3.5Z"></path>
+      </svg>
+    `;
+    const twitchIconMarkup = `
+      <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-current">
+        <path d="M3 2h18v12l-4 4h-4l-2 2H8v-2H3V2Zm16 11V4H5v12h4v2l2-2h5l3-3Zm-9-6h2v5h-2V7Zm5 0h2v5h-2V7Z"></path>
+      </svg>
+    `;
+    const filters = Array.from(gallery.querySelectorAll("[data-portfolio-filter]"));
+    const items = Array.from(gallery.querySelectorAll("[data-portfolio-item]"));
+    const dialog = gallery.querySelector("[data-portfolio-dialog]");
+    const closeButton = gallery.querySelector("[data-dialog-close]");
+    const title = gallery.querySelector("[data-dialog-title]");
+    const label = gallery.querySelector("[data-dialog-label]");
+    const dialogTag = gallery.querySelector("[data-dialog-tag]");
+    const model = gallery.querySelector("[data-dialog-model]");
+    const statusRow = gallery.querySelector("[data-dialog-status-row]");
+    const status = gallery.querySelector("[data-dialog-status]");
+    const time = gallery.querySelector("[data-dialog-time]");
+    const artist = gallery.querySelector("[data-dialog-artist]");
+    const modeler = gallery.querySelector("[data-dialog-modeler]");
+    const video = gallery.querySelector("[data-dialog-video]");
+    const localVideo = gallery.querySelector("[data-dialog-local-video]");
+    const fallback = gallery.querySelector("[data-dialog-fallback]");
+    const dialogImage = gallery.querySelector("[data-dialog-image]");
+    const featuresSection = gallery.querySelector("[data-dialog-features-section]");
+    const featuresList = gallery.querySelector("[data-dialog-features]");
+    const salePlansSection = gallery.querySelector("[data-dialog-sale-plans-section]");
+    const salePlansList = gallery.querySelector("[data-dialog-sale-plans]");
+    const linksSection = gallery.querySelector("[data-dialog-links-section]");
+    const linksContainer = gallery.querySelector("[data-dialog-links]");
+    const validFilters = new Set(filters.map((filter) => filter.dataset.portfolioFilter).filter(Boolean));
+
+    const parseJsonArray = (value) => {
+      try {
+        const parsed = JSON.parse(value || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    };
+
+    const renderTag = (tag) => {
+      if (!dialogTag) return;
+
+      if (!tag) {
+        dialogTag.classList.add("hidden");
+        dialogTag.textContent = "";
+        return;
+      }
+
+      dialogTag.textContent = tag;
+      dialogTag.classList.remove("hidden");
+    };
+
+    const renderStatus = (nextStatus) => {
+      if (!status || !statusRow) return;
+
+      status.textContent = nextStatus || "";
+
+      if (nextStatus) {
+        statusRow.classList.remove("hidden");
+      } else {
+        statusRow.classList.add("hidden");
+      }
+    };
+
+    const renderFeatures = (features) => {
+      if (!featuresSection || !featuresList) return;
+
+      featuresList.innerHTML = "";
+
+      if (!features.length) {
+        featuresSection.classList.add("hidden");
+        return;
+      }
+
+      featuresSection.classList.remove("hidden");
+
+      features.forEach((feature) => {
+        const item = document.createElement("li");
+        item.className =
+          "rounded-full border border-border bg-canvas px-3 py-1.5 text-sm text-foreground";
+        item.textContent = feature;
+        featuresList.appendChild(item);
+      });
+    };
+
+    const renderSalePlans = (plans) => {
+      if (!salePlansSection || !salePlansList) return;
+
+      salePlansList.innerHTML = "";
+
+      if (!plans.length) {
+        salePlansSection.classList.add("hidden");
+        return;
+      }
+
+      salePlansSection.classList.remove("hidden");
+
+      plans.forEach((plan) => {
+        const item = document.createElement("li");
+        item.className =
+          "rounded-2xl border border-border bg-canvas px-4 py-3 text-sm leading-7 text-foreground";
+        item.textContent = plan;
+        salePlansList.appendChild(item);
+      });
+    };
+
+    const renderLinks = (links) => {
+      if (!linksSection || !linksContainer) return;
+
+      linksContainer.innerHTML = "";
+
+      if (!links.length) {
+        linksSection.classList.add("hidden");
+        return;
+      }
+
+      linksSection.classList.remove("hidden");
+
+      links.forEach((link) => {
+        const anchor = document.createElement("a");
+        anchor.className =
+          "inline-flex items-center gap-2 rounded-full border border-border bg-canvas px-4 py-2 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent";
+        anchor.href = link.href;
+        anchor.target = "_blank";
+        anchor.rel = "noreferrer";
+
+        if (link.platform === "youtube") {
+          const icon = document.createElement("span");
+          icon.className = "text-[#FF0033]";
+          icon.innerHTML = youtubeIconMarkup;
+          anchor.appendChild(icon);
+        }
+
+        if (link.platform === "twitch") {
+          const icon = document.createElement("span");
+          icon.className = "text-[#9146FF]";
+          icon.innerHTML = twitchIconMarkup;
+          anchor.appendChild(icon);
+        }
+
+        const text = document.createElement("span");
+        text.textContent = link.label;
+        anchor.appendChild(text);
+        linksContainer.appendChild(anchor);
+      });
+    };
+
+    const resetDialogMedia = () => {
+      if (!video || !fallback || !label || !dialogImage || !localVideo) return;
+
+      video.setAttribute("src", "");
+      video.setAttribute("title", "");
+      video.classList.add("hidden");
+      localVideo.pause();
+      localVideo.removeAttribute("src");
+      localVideo.loop = false;
+      localVideo.classList.add("hidden");
+      localVideo.load();
+      dialogImage.setAttribute("src", "");
+      dialogImage.setAttribute("alt", "");
+      dialogImage.classList.add("hidden");
+      label.classList.remove("hidden");
+      fallback.classList.remove("hidden");
+      label.textContent = "作品預覽圖";
+      renderTag("");
+      renderStatus("");
+      renderFeatures([]);
+      renderSalePlans([]);
+      renderLinks([]);
+    };
+
+    const readFilterFromUrl = () => {
+      const category = new URL(window.location.href).searchParams.get("category");
+      return category && validFilters.has(category) ? category : "全部";
+    };
+
+    const syncUrl = (category, historyMode = "push") => {
+      const nextUrl = new URL(window.location.href);
+
+      if (category === "全部") {
+        nextUrl.searchParams.delete("category");
+      } else {
+        nextUrl.searchParams.set("category", category);
+      }
+
+      window.history[historyMode === "replace" ? "replaceState" : "pushState"](null, "", nextUrl);
+    };
+
+    const setFilter = (category, options = {}) => {
+      const nextCategory = validFilters.has(category) ? category : "全部";
+
+      filters.forEach((filter) => {
+        filter.dataset.active = filter.dataset.portfolioFilter === nextCategory ? "true" : "false";
+      });
+
+      items.forEach((item) => {
+        const shouldShow = nextCategory === "全部" ? item.dataset.featured === "true" : item.dataset.category === nextCategory;
+        item.hidden = !shouldShow;
+      });
+
+      if (options.syncUrl) {
+        syncUrl(nextCategory, options.historyMode);
+      }
+    };
+
+    filters.forEach((filter) => {
+      filter.addEventListener("click", () =>
+        setFilter(filter.dataset.portfolioFilter || "全部", {
+          syncUrl: true,
+          historyMode: "push",
+        }),
+      );
+    });
+
+    items.forEach((item) => {
+      item.addEventListener("click", () => {
+        if (!dialog || !title || !model || !status || !time || !artist || !modeler || !label || !dialogImage) return;
+
+        title.textContent = item.dataset.title || "";
+        label.textContent = item.dataset.label || "作品預覽圖";
+        renderTag(item.dataset.tag || "");
+        model.textContent = item.dataset.title || "";
+        renderStatus(item.dataset.status || "");
+        time.textContent = item.dataset.dialogTimeValue || item.dataset.time || "";
+        artist.textContent = item.dataset.dialogArtistValue || item.dataset.artist || "";
+        modeler.textContent = item.dataset.dialogModelerValue || item.dataset.modeler || "";
+        renderFeatures(parseJsonArray(item.dataset.features));
+        renderSalePlans(parseJsonArray(item.dataset.salePlans));
+        renderLinks(parseJsonArray(item.dataset.links));
+
+        if (localVideo && fallback && item.dataset.videoFile) {
+          video?.setAttribute("src", "");
+          video?.setAttribute("title", "");
+          video?.classList.add("hidden");
+          localVideo.setAttribute("src", item.dataset.videoFile);
+          localVideo.setAttribute("title", item.dataset.videoTitle || `${item.dataset.title || "作品"} 展示影片`);
+          localVideo.autoplay = true;
+          localVideo.loop = item.dataset.videoLoop === "true";
+          localVideo.muted = true;
+          localVideo.load();
+          localVideo.classList.remove("hidden");
+          fallback.classList.add("hidden");
+          void localVideo.play().catch(() => {});
+        } else if (video && fallback && item.dataset.videoEmbed) {
+          video.setAttribute("src", item.dataset.videoEmbed);
+          video.setAttribute("title", item.dataset.videoTitle || `${item.dataset.title || "作品"} 展示影片`);
+          video.classList.remove("hidden");
+          localVideo?.pause();
+          localVideo?.removeAttribute("src");
+          localVideo?.classList.add("hidden");
+          localVideo?.load();
+          fallback.classList.add("hidden");
+        } else {
+          video?.setAttribute("src", "");
+          video?.setAttribute("title", "");
+          video?.classList.add("hidden");
+          localVideo?.pause();
+          localVideo?.removeAttribute("src");
+          localVideo?.classList.add("hidden");
+          localVideo?.load();
+          fallback?.classList.remove("hidden");
+
+          if (item.dataset.detailImage) {
+            dialogImage.setAttribute("src", item.dataset.detailImage);
+            dialogImage.setAttribute("alt", `${item.dataset.title || "作品"} 預覽圖`);
+            dialogImage.classList.remove("hidden");
+            label.classList.add("hidden");
+          } else {
+            dialogImage.setAttribute("src", "");
+            dialogImage.setAttribute("alt", "");
+            dialogImage.classList.add("hidden");
+            label.classList.remove("hidden");
+          }
+        }
+
+        dialog.showModal();
+      });
+    });
+
+    closeButton?.addEventListener("click", () => dialog?.close());
+    dialog?.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog?.addEventListener("close", resetDialogMedia);
+
+    window.addEventListener("popstate", () => {
+      setFilter(readFilterFromUrl());
+    });
+
+    setFilter(readFilterFromUrl(), {
+      syncUrl: true,
+      historyMode: "replace",
+    });
+  });
+</script>

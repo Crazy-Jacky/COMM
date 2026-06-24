@@ -1,0 +1,94 @@
+---
+import { policyPanels } from "../content/site";
+
+const updatedNoticeItems = [
+  "委託需先支付總金額 50% 作為訂金，收到訂金後才會正式排單與開始製作。",
+  "若委託人因個人因素取消委託，已支付之訂金恕不退還。",
+  "交付項目僅限成品模型檔，不包含工程檔、原始檔及相關製作檔案。",
+  "成品交付後請自行妥善備份檔案，本人不提供永久保管服務，檔案遺失恕不負責。",
+  "完成作品將於公開發表後，作為個人作品集展示，並可能發布於本人經營之平台（如網站、社群媒體等）",
+  "禁止將作品用於 AI 訓練、資料集建立、轉售、未經授權之修改或其他侵害著作權之行為。",
+  "其他未盡事宜，雙方可另行協議確認。",
+];
+
+const updatedLicenseItems = [
+  "委託包含商業使用授權，報價皆屬商用報價。",
+  "委託人可將作品用於直播、影片、社群媒體經營、宣傳及其他商業用途。",
+  "本人保有作品之著作權、署名權及作品集展示權。",
+  "本授權不包含著作權轉讓、獨占授權及二次販售權利。",
+  "如需著作權買斷或完整權利轉移，須另行簽訂授權協議並支付額外費用。",
+  "禁止轉售、轉授權、再配布、冒名創作及 AI 訓練等用途。",
+  "其他未盡事宜以雙方書面約定為準。",
+];
+---
+
+<section class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+  <div class="grid items-start gap-6 lg:grid-cols-2">
+    {
+      policyPanels.map((panel, index) => {
+        const items = index === 0 ? updatedNoticeItems : index === 1 ? updatedLicenseItems : panel.items;
+
+        return (
+          <details
+            class="rounded-[2rem] border border-border bg-surface p-6 shadow-2xl shadow-canvas/35"
+            data-policy-panel={index === 0 ? "notice" : "license"}
+          >
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4">
+              <h2 class="text-2xl font-bold tracking-normal text-foreground">{panel.title}</h2>
+              <span class="text-lg leading-none text-foreground transition" data-policy-arrow aria-hidden="true">
+                ▾
+              </span>
+            </summary>
+
+            <ul class="mt-7 space-y-5 text-sm leading-7 text-muted">
+              {items.map((item) => (
+                <li class="flex items-start gap-3">
+                  <span class="mt-1 text-base leading-none text-foreground" aria-hidden="true">•</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        );
+      })
+    }
+  </div>
+</section>
+
+<style>
+  details[open] [data-policy-arrow] {
+    transform: rotate(180deg);
+  }
+</style>
+
+<script>
+  document.querySelectorAll("[data-policy-panel]").forEach((panel) => {
+    const readStateFromUrl = () => new URL(window.location.href).searchParams.get(panel.dataset.policyPanel || "") === "open";
+
+    const syncUrl = (isOpen, historyMode = "push") => {
+      const paramKey = panel.dataset.policyPanel;
+      if (!paramKey) return;
+
+      const nextUrl = new URL(window.location.href);
+
+      if (isOpen) {
+        nextUrl.searchParams.set(paramKey, "open");
+      } else {
+        nextUrl.searchParams.delete(paramKey);
+      }
+
+      window.history[historyMode === "replace" ? "replaceState" : "pushState"](null, "", nextUrl);
+    };
+
+    panel.addEventListener("toggle", () => {
+      syncUrl(panel.open, "push");
+    });
+
+    window.addEventListener("popstate", () => {
+      panel.open = readStateFromUrl();
+    });
+
+    panel.open = readStateFromUrl();
+    syncUrl(panel.open, "replace");
+  });
+</script>

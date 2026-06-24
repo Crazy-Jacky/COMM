@@ -1,0 +1,202 @@
+---
+import { artists } from "../content/site";
+import { artistIntroOverrides } from "../content/artist-intros";
+import { artistGalleryImages } from "../content/artist-gallery-images";
+import { artistLinkOverrides } from "../content/artist-link-overrides";
+---
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8" data-artists-gallery>
+  <div>
+    <p class="text-sm font-semibold text-accent">Artists</p>
+    <h1 class="mt-2 text-4xl font-bold tracking-normal text-foreground">合作繪師資訊</h1>
+  </div>
+
+  <div class="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+    {
+      artists.map((artist) => {
+        const introText = artistIntroOverrides[artist.name] ?? artist.intro;
+        const artistLinks = artistLinkOverrides[artist.name] ?? artist.links;
+        const galleryImages = artistGalleryImages[artist.name] ?? [];
+
+        return (
+          <button
+            class="group flex flex-col overflow-hidden rounded-[1.5rem] border border-border bg-surface text-left shadow-lg shadow-canvas/30 transition hover:-translate-y-1 hover:border-info/60"
+            type="button"
+            data-artist-card
+            data-name={artist.name}
+            data-intro={introText}
+            data-banner={artist.bannerImage || ""}
+            data-links={JSON.stringify(artistLinks)}
+            data-gallery-images={JSON.stringify(galleryImages)}
+          >
+            <div class="relative aspect-[3/1] w-full overflow-hidden border-b border-border/70 bg-[linear-gradient(135deg,var(--color-elevated),var(--color-surface)_45%,rgba(84,214,197,.12))]">
+              {
+                artist.bannerImage ? (
+                  <img
+                    class="block h-full w-full object-cover object-center"
+                    src={artist.bannerImage}
+                    alt={`${artist.name} 橫幅`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <span class="grid size-full place-items-center px-6 text-center text-sm font-semibold text-info/90">
+                    {artist.previewLabel}
+                  </span>
+                )
+              }
+            </div>
+
+            <div class="flex flex-1 flex-col p-5">
+              <h2 class="text-xl font-bold text-foreground">{artist.name}</h2>
+            </div>
+          </button>
+        );
+      })
+    }
+  </div>
+
+  <dialog
+    class="fixed left-1/2 top-1/2 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-surface p-0 text-foreground shadow-2xl backdrop:bg-canvas/80"
+    data-artist-dialog
+  >
+    <div class="p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-xl font-bold text-foreground" data-dialog-name></h3>
+          <p class="mt-1 text-sm text-muted">合作繪師詳細資訊</p>
+        </div>
+        <button
+          class="grid size-9 shrink-0 place-items-center rounded-lg border border-border text-muted transition hover:border-accent hover:text-accent"
+          type="button"
+          aria-label="關閉合作繪師詳細資訊"
+          data-dialog-close
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="mt-5 overflow-hidden rounded-[1.5rem] border border-dashed border-info/35 bg-canvas">
+        <img class="hidden aspect-[3/1] w-full object-cover object-center" alt="" data-dialog-banner src="" />
+        <div class="grid aspect-[3/1] place-items-center text-sm font-semibold text-info/80" data-dialog-banner-fallback>
+          繪師橫幅預覽
+        </div>
+      </div>
+
+      <div class="mt-5 space-y-4 text-sm leading-7 text-muted">
+        <p>繪師名稱：<span class="text-foreground" data-dialog-title></span></p>
+        <p>自我介紹：<span class="whitespace-pre-line text-foreground" data-dialog-intro></span></p>
+        <div class="hidden" data-dialog-gallery-section>
+          <p>作品展示：</p>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2" data-dialog-gallery></div>
+        </div>
+        <div class="hidden" data-dialog-links-section>
+          <p>相關連結：</p>
+          <div class="mt-3 flex flex-wrap gap-2" data-dialog-links></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  document.querySelectorAll("[data-artists-gallery]").forEach((gallery) => {
+    const cards = Array.from(gallery.querySelectorAll("[data-artist-card]"));
+    const dialog = gallery.querySelector("[data-artist-dialog]");
+    const closeButton = gallery.querySelector("[data-dialog-close]");
+    const name = gallery.querySelector("[data-dialog-name]");
+    const title = gallery.querySelector("[data-dialog-title]");
+    const intro = gallery.querySelector("[data-dialog-intro]");
+    const links = gallery.querySelector("[data-dialog-links]");
+    const linksSection = gallery.querySelector("[data-dialog-links-section]");
+    const galleryImages = gallery.querySelector("[data-dialog-gallery]");
+    const gallerySection = gallery.querySelector("[data-dialog-gallery-section]");
+    const banner = gallery.querySelector("[data-dialog-banner]");
+    const bannerFallback = gallery.querySelector("[data-dialog-banner-fallback]");
+
+    cards.forEach((card) => {
+      card.addEventListener("click", () => {
+        if (!dialog || !name || !title || !intro || !links) return;
+
+        const artistName = card.dataset.name || "";
+        const artistIntro = card.dataset.intro || "";
+        const artistLinks = JSON.parse(card.dataset.links || "[]");
+        const artistGalleryImages = JSON.parse(card.dataset.galleryImages || "[]");
+        const artistBanner = card.dataset.banner || "";
+
+        name.textContent = artistName;
+        title.textContent = artistName;
+        intro.textContent = artistIntro;
+
+        if (banner && bannerFallback) {
+          if (artistBanner) {
+            banner.src = artistBanner;
+            banner.alt = `${artistName} 橫幅`;
+            banner.classList.remove("hidden");
+            bannerFallback.classList.add("hidden");
+          } else {
+            banner.src = "";
+            banner.alt = "";
+            banner.classList.add("hidden");
+            bannerFallback.classList.remove("hidden");
+          }
+        }
+
+        if (artistLinks.length) {
+          linksSection?.classList.remove("hidden");
+          links.replaceChildren(
+            ...artistLinks.map((artistLink) => {
+              const anchor = document.createElement("a");
+              anchor.className =
+                "inline-flex min-h-10 items-center justify-center rounded-full bg-canvas px-4 text-sm font-semibold text-foreground transition hover:bg-elevated hover:text-accent";
+              anchor.href = artistLink.href;
+              anchor.target = "_blank";
+              anchor.rel = "noreferrer";
+              anchor.textContent = artistLink.label;
+              return anchor;
+            }),
+          );
+        } else {
+          linksSection?.classList.add("hidden");
+          links.replaceChildren();
+        }
+
+        if (artistGalleryImages.length && galleryImages) {
+          gallerySection?.classList.remove("hidden");
+          galleryImages.replaceChildren(
+            ...artistGalleryImages.map((imageSrc) => {
+              const image = document.createElement("img");
+              image.className =
+                "block aspect-square w-full rounded-xl border border-dashed border-info/35 bg-canvas object-cover";
+              image.src = imageSrc;
+              image.alt = `${artistName} 作品展示`;
+              image.loading = "lazy";
+              image.decoding = "async";
+              return image;
+            }),
+          );
+        } else {
+          gallerySection?.classList.add("hidden");
+          galleryImages?.replaceChildren();
+        }
+
+        dialog.showModal();
+      });
+    });
+
+    closeButton?.addEventListener("click", () => dialog?.close());
+    dialog?.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog?.addEventListener("close", () => {
+      if (banner && bannerFallback) {
+        banner.src = "";
+        banner.alt = "";
+        banner.classList.add("hidden");
+        bannerFallback.classList.remove("hidden");
+      }
+      galleryImages?.replaceChildren();
+      gallerySection?.classList.add("hidden");
+    });
+  });
+</script>

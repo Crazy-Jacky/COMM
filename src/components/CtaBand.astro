@@ -1,0 +1,25 @@
+---
+import ButtonLink from "./ButtonLink.astro";
+
+type Props = {
+  title?: string;
+  copy?: string;
+};
+
+const {
+  title = "準備好整理你的 Live2D 委託需求了嗎？",
+  copy = "從表單開始最清楚，也可以先用社群私訊確認排單狀態。",
+} = Astro.props;
+---
+
+<section class="bg-elevated">
+  <div class="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_auto] lg:px-8">
+    <div>
+      <h2 class="text-3xl font-semibold text-foreground">{title}</h2>
+      <p class="mt-3 max-w-2xl text-sm leading-7 text-muted">{copy}</p>
+    </div>
+    <div class="flex items-center">
+      <ButtonLink href="/contact/" label="我要委託" />
+    </div>
+  </div>
+</section>

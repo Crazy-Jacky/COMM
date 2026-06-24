@@ -1,0 +1,50 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AccordionGroup from "../components/AccordionGroup.astro";
+import { contactMethods, siteMeta } from "../content/site";
+import { contactFaq } from "../content/contact-faq";
+---
+
+<BaseLayout title="我要委託">
+  <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <div>
+      <p class="text-sm font-semibold text-accent">Contact</p>
+      <h1 class="mt-2 text-4xl font-bold tracking-normal text-foreground">聯絡方式</h1>
+    </div>
+
+    <div class="mt-7 grid gap-6 lg:grid-cols-[0.82fr_1.18fr]">
+      <section class="flex flex-col rounded-[2rem] border border-border bg-surface p-6 shadow-2xl shadow-canvas/35 sm:p-8">
+        <h2 class="text-2xl font-bold tracking-normal text-foreground">委託報價表單</h2>
+
+        <a
+          class="mt-8 inline-flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-xl bg-accent px-8 text-base font-bold text-accent-foreground shadow-lg shadow-accent/20 transition hover:bg-focus"
+          href={siteMeta.formUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span>前往委託報價表單</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <section class="rounded-[2rem] border border-border bg-surface p-6 shadow-2xl shadow-canvas/35 sm:p-8">
+        <h2 class="text-2xl font-bold tracking-normal text-foreground">其他聯絡方式</h2>
+
+        <div class="mt-6 grid gap-3 sm:grid-cols-2">
+          {
+            contactMethods.map((method) => (
+              <a class="rounded-xl border border-border bg-canvas p-4 transition hover:border-info/60" href={method.href} target="_blank" rel="noreferrer">
+                <h3 class="text-sm font-bold text-foreground">{method.title}</h3>
+                <p class="mt-2 text-sm text-muted">{method.value}</p>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <AccordionGroup items={contactFaq} framed defaultOpenCount={0} />
+  </section>
+</BaseLayout>

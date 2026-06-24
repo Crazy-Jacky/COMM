@@ -1,0 +1,67 @@
+---
+import { commissionOverview } from "../content/site";
+---
+
+<section class="mx-auto max-w-7xl px-4 pb-10 pt-12 sm:px-6 lg:px-8">
+  <div class="mb-8 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <p class="text-sm font-semibold text-accent">{commissionOverview.eyebrow}</p>
+      <h1 class="mt-2 text-4xl font-bold tracking-normal text-foreground">{commissionOverview.title}</h1>
+    </div>
+
+    <a
+      class="inline-flex min-h-14 items-center justify-center gap-4 rounded-xl bg-accent px-8 text-lg font-bold text-accent-foreground shadow-lg shadow-accent/20 transition hover:bg-focus"
+      href={commissionOverview.cta.href}
+    >
+      <span>{commissionOverview.cta.label}</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-[1fr_1fr]">
+    <section class="rounded-[2rem] border border-border bg-surface p-6 shadow-2xl shadow-canvas/35 sm:p-8">
+      <h2 class="text-2xl font-bold tracking-normal text-foreground">我提供的服務</h2>
+
+      <div class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {
+          commissionOverview.services.map((service) => (
+            <article class="min-h-24 rounded-xl border border-border bg-canvas p-4">
+              <h3 class="text-sm font-bold leading-6 text-foreground">{service.title}</h3>
+              <p class="mt-2 text-sm text-muted">{service.price}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="rounded-[2rem] border border-border bg-surface p-6 shadow-2xl shadow-canvas/35 sm:p-8">
+      <h2 class="text-2xl font-bold tracking-normal text-foreground">委託流程</h2>
+
+      <ol class="mt-7 space-y-7">
+        {
+          commissionOverview.flow.map((step, index) => (
+            <li class="grid grid-cols-[3rem_1fr] items-center gap-3">
+              <div class="relative grid size-9 place-items-center rounded-full bg-foreground text-sm font-bold text-canvas">
+                {index + 1}
+                {index < commissionOverview.flow.length - 1 && (
+                  <span class="absolute left-1/2 top-full h-7 w-px -translate-x-1/2 bg-border" aria-hidden="true"></span>
+                )}
+              </div>
+              <div class="inline-flex w-fit items-center gap-2 rounded-xl bg-canvas px-4 py-3 text-sm font-semibold text-muted">
+                <span>{step.title}</span>
+                <span class="group relative grid size-5 place-items-center rounded-full border border-border text-xs text-info" tabindex="0" aria-label={`${step.title} 詳細說明`}>
+                  ?
+                  <span class="pointer-events-none absolute left-1/2 top-8 z-20 w-80 -translate-x-1/2 rounded-xl border border-border bg-elevated p-4 text-left text-sm font-normal leading-7 text-muted opacity-0 shadow-2xl shadow-canvas/40 transition group-hover:opacity-100 group-focus:opacity-100">
+                    {step.details.map((detail) => (
+                      <span class="mt-2 block">{detail}</span>
+                    ))}
+                  </span>
+                </span>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </div>
+</section>
